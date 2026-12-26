@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "aeroponia": {
+      // Para ver los datos hay que estar en la lista de usuarios, no basta con tener cuenta
+      ".read": "auth != null && root.child('aeroponia/usuarios/' + auth.uid).exists()",
+
+      // Los usuarios se agregan solo desde la consola, asi nadie se da permisos solo
+      "usuarios": { ".write": false },
+
+      // Esto lo escribe el ESP32
+      "estado": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'dispositivo'" },
+      "historial": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'dispositivo'" },
+      "eventos": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'dispositivo'" },
+
+      // Y esto solo el administrador, el tecnico nada mas mira
+      "control": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'administrador'" },
+      "parametros": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'administrador'" },
+      "perfiles": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'administrador'" },
+      "torres": { ".write": "auth != null && root.child('aeroponia/usuarios/' + auth.uid + '/rol').val() === 'administrador'" }
+    }
+  }
+}

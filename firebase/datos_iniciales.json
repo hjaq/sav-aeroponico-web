@@ -1,0 +1,223 @@
+{
+  "aeroponia": {
+    "control": {
+      "modo": "automatico",
+      "reles": {
+        "bomba": false
+      }
+    },
+    "parametros": {
+      "id": "lechuga",
+      "riegoSeg": 15,
+      "pausaDia": 180,
+      "pausaNoche": 300,
+      "diaIni": "06:00",
+      "diaFin": "18:00",
+      "humMax": 80,
+      "heladaMin": 2,
+      "dliMin": 13,
+      "dliMax": 17,
+      "aguaMin": 16,
+      "aguaMax": 24,
+      "aireMin": 10,
+      "aireMax": 27,
+      "dosisCE": 2,
+      "dosisPH": 1.5,
+      "mezcla": 10,
+      "name": "Lechuga",
+      "phMin": 5.6,
+      "phMax": 6.2,
+      "ecMin": 0.8,
+      "ecMax": 1.2
+    },
+    "perfiles": {
+      "lechuga": {
+        "riegoSeg": 15,
+        "pausaDia": 180,
+        "pausaNoche": 300,
+        "diaIni": "06:00",
+        "diaFin": "18:00",
+        "humMax": 80,
+        "heladaMin": 2,
+        "dliMin": 13,
+        "dliMax": 17,
+        "aguaMin": 16,
+        "aguaMax": 24,
+        "aireMin": 10,
+        "aireMax": 27,
+        "dosisCE": 2,
+        "dosisPH": 1.5,
+        "mezcla": 10,
+        "name": "Lechuga",
+        "phMin": 5.6,
+        "phMax": 6.2,
+        "ecMin": 0.8,
+        "ecMax": 1.2,
+        "src": "parámetros del proyecto",
+        "builtin": true
+      },
+      "albahaca": {
+        "riegoSeg": 15,
+        "pausaDia": 180,
+        "pausaNoche": 300,
+        "diaIni": "06:00",
+        "diaFin": "18:00",
+        "humMax": 80,
+        "heladaMin": 2,
+        "dliMin": 13,
+        "dliMax": 17,
+        "aguaMin": 16,
+        "aguaMax": 24,
+        "aireMin": 10,
+        "aireMax": 27,
+        "dosisCE": 2,
+        "dosisPH": 1.5,
+        "mezcla": 10,
+        "name": "Albahaca",
+        "phMin": 5.5,
+        "phMax": 6,
+        "ecMin": 1,
+        "ecMax": 1.6,
+        "src": "Singh y Dunn, OSU Extension",
+        "builtin": true
+      },
+      "espinaca": {
+        "riegoSeg": 15,
+        "pausaDia": 180,
+        "pausaNoche": 300,
+        "diaIni": "06:00",
+        "diaFin": "18:00",
+        "humMax": 80,
+        "heladaMin": 2,
+        "dliMin": 13,
+        "dliMax": 17,
+        "aguaMin": 16,
+        "aguaMax": 24,
+        "aireMin": 10,
+        "aireMax": 27,
+        "dosisCE": 2,
+        "dosisPH": 1.5,
+        "mezcla": 10,
+        "name": "Espinaca",
+        "phMin": 6,
+        "phMax": 7,
+        "ecMin": 1.8,
+        "ecMax": 2.3,
+        "src": "Singh y Dunn, OSU Extension · sensible a Pythium",
+        "builtin": true
+      },
+      "perejil": {
+        "riegoSeg": 15,
+        "pausaDia": 180,
+        "pausaNoche": 300,
+        "diaIni": "06:00",
+        "diaFin": "18:00",
+        "humMax": 80,
+        "heladaMin": 2,
+        "dliMin": 13,
+        "dliMax": 17,
+        "aguaMin": 16,
+        "aguaMax": 24,
+        "aireMin": 10,
+        "aireMax": 27,
+        "dosisCE": 2,
+        "dosisPH": 1.5,
+        "mezcla": 10,
+        "name": "Perejil",
+        "phMin": 6,
+        "phMax": 6.5,
+        "ecMin": 1.8,
+        "ecMax": 2.2,
+        "src": "Singh y Dunn, OSU Extension",
+        "builtin": true
+      },
+      "fresa": {
+        "riegoSeg": 15,
+        "pausaDia": 180,
+        "pausaNoche": 300,
+        "diaIni": "06:00",
+        "diaFin": "18:00",
+        "humMax": 80,
+        "heladaMin": 2,
+        "dliMin": 13,
+        "dliMax": 17,
+        "aguaMin": 16,
+        "aguaMax": 24,
+        "aireMin": 10,
+        "aireMax": 27,
+        "dosisCE": 2,
+        "dosisPH": 1.5,
+        "mezcla": 10,
+        "name": "Fresa",
+        "phMin": 5.8,
+        "phMax": 6.2,
+        "ecMin": 1.8,
+        "ecMax": 2.2,
+        "src": "Singh y Dunn, OSU Extension (pH 6,0 ± 0,2)",
+        "builtin": true
+      }
+    },
+    "torres": {
+      "t1": {
+        "nombre": "Torre 1",
+        "direccion": 1,
+        "activa": true
+      },
+      "t2": {
+        "nombre": "Torre 2",
+        "direccion": 2,
+        "activa": true
+      },
+      "t3": {
+        "nombre": "Torre 3",
+        "direccion": 3,
+        "activa": true
+      },
+      "t4": {
+        "nombre": "Torre 4",
+        "direccion": 4,
+        "activa": true
+      },
+      "t5": {
+        "nombre": "Torre 5",
+        "direccion": 5,
+        "activa": true
+      },
+      "t6": {
+        "nombre": "Torre 6",
+        "direccion": 6,
+        "activa": true
+      },
+      "t7": {
+        "nombre": "Torre 7",
+        "direccion": 7,
+        "activa": true
+      },
+      "t8": {
+        "nombre": "Torre 8",
+        "direccion": 8,
+        "activa": true
+      },
+      "t9": {
+        "nombre": "Torre 9",
+        "direccion": 9,
+        "activa": true
+      },
+      "t10": {
+        "nombre": "Torre 10",
+        "direccion": 10,
+        "activa": true
+      },
+      "t11": {
+        "nombre": "Torre 11",
+        "direccion": 11,
+        "activa": true
+      },
+      "t12": {
+        "nombre": "Torre 12",
+        "direccion": 12,
+        "activa": true
+      }
+    }
+  }
+}
