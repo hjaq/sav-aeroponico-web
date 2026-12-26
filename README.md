@@ -1,67 +1,29 @@
-# SAV - Sistema Aeropónico Vertical
+# SAV
 
-Este es el sistema que hice para un cultivo vertical de lechuga. Aquí están la aplicación web, el programa del ESP32 y la base de datos. Son 12 torres de PVC, cada una con 2 nebulizadores y 40 plantas, y la idea es que el técnico pueda ver desde su celular cómo está el cultivo sin tener que revisar torre por torre.
+Sistema para controlar un cultivo vertical de lechuga con un ESP32. Lo hice porque el riego, el pH y los nutrientes se revisaban a mano, y si algo fallaba no había nada que avisara.
 
-![Pantalla de monitoreo](captura.png)
+Son 12 torres de PVC con 40 plantas cada una. El ESP32 lee los sensores, prende la bomba y pone las dosis, y en la página se ve cómo está todo desde el celular.
 
-## Qué se puede ver
+![captura](captura.png)
 
-- Temperatura y humedad del aire, y la luz que reciben las plantas en el día
-- Nivel del depósito, pH, conductividad y temperatura de la solución
-- La humedad de cada torre, para saber si le está llegando la niebla
-- Historial, avisos y los parámetros de cada cultivo (lechuga, albahaca, espinaca, perejil y fresa)
+## Para ver la página
 
-## Para probarla
+Descarga todo y abre `index.html`. Entras con usuario `admin` y contraseña `admin`.
 
-Descargas los archivos y abres `index.html`, no hay que instalar nada.
+Va a salir "Sin conexión" y los valores con `--`. Es normal, aquí la página no está conectada al cultivo. Preferí dejarla así antes que ponerle datos que no son.
 
-Usuario: `admin`  
-Contraseña: `admin`
+## Firmware
 
-Ojo, la aplicación de este repositorio no está conectada a nada, por eso todo sale con `--` y dice "Sin conexión". No le puse datos de ejemplo para que no se confundan con lecturas de verdad.
+Está en `firmware/sistema_aeroponico`, se abre con el Arduino IDE. Primero copia `secretos_ejemplo.h` con el nombre `secretos.h` y ponle tu WiFi y los datos de tu Firebase, si no, no compila.
 
-Los parámetros sí se pueden editar, pero se guardan solo en tu navegador.
+Las librerías que usa son DHT sensor library, OneWire, DallasTemperature, Adafruit ADS1X15, BH1750, ModbusMaster y la de Firebase de Mobizt. La placa es ESP32 Dev Module.
 
-## El programa del ESP32
+Si cambias algún cable o vuelves a calibrar una sonda, eso está en `configuracion.h`.
 
-Está en `firmware/sistema_aeroponico`. Lee los sensores, maneja el riego y las dosis, y sigue trabajando aunque se caiga el internet.
+## Base de datos
 
-Se abre con el Arduino IDE, con la placa "ESP32 Dev Module" (núcleo 2.0.x) y estas librerías:
+Es Realtime Database de Firebase. En la carpeta `firebase` están las reglas y los datos con los que arranca, que son los parámetros de cada cultivo y las torres. Las lecturas no están porque esas las sube el ESP32.
 
-- DHT sensor library
-- OneWire y DallasTemperature
-- Adafruit ADS1X15
-- BH1750
-- ModbusMaster
-- Firebase Arduino Client Library for ESP8266 and ESP32 (Mobizt)
+Las reglas se pegan en la consola y el otro archivo se importa. Cuidado con importarlo en una base que ya tenga datos porque los borra.
 
-Antes de compilar hay que copiar `secretos_ejemplo.h` como `secretos.h` y poner ahí el WiFi y los datos de Firebase. Los pines y la calibración están en `configuracion.h`.
-
-## La base de datos
-
-Usé Realtime Database de Firebase. En la carpeta `firebase` hay dos archivos:
-
-- `reglas.json`: quién puede leer y escribir cada parte
-- `datos_iniciales.json`: los parámetros de cada cultivo y las 12 torres
-
-Todo va dentro de `aeroponia`:
-
-| Rama | Quién escribe | Qué guarda |
-|---|---|---|
-| `estado` | ESP32 | La última lectura, cada 10 segundos |
-| `historial` | ESP32 | Un punto cada 5 minutos |
-| `eventos` | ESP32 | Avisos, dosis y cambios de modo |
-| `control` | Administrador | Modo automático o manual y las órdenes |
-| `parametros` | Administrador | Los parámetros que está usando el ESP32 |
-| `perfiles` | Administrador | Los parámetros de todos los cultivos |
-| `torres` | Administrador | Nombre de cada torre y si está activa |
-| `usuarios` | Solo desde la consola | El rol de cada cuenta |
-
-`estado`, `historial` y `eventos` no vienen en el archivo porque los crea el ESP32 cuando empieza a trabajar.
-
-Para armarla en un proyecto nuevo:
-
-1. Crear la base de datos en Firebase y activar el acceso con correo y contraseña.
-2. Pegar `reglas.json` en la pestaña Reglas.
-3. Importar `datos_iniciales.json` desde la raíz. Ojo, importar borra lo que haya antes.
-4. Crear las cuentas y agregar cada una en `aeroponia/usuarios` con su UID y su `rol`: `administrador`, `tecnico` o `dispositivo` (la del ESP32).
+A cada cuenta hay que ponerle su rol en `aeroponia/usuarios`, con el UID: `administrador`, `tecnico` o `dispositivo`, que es el del ESP32. El técnico solo puede mirar.
