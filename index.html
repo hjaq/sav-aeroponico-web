@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAV · Sistema Aeropónico Vertical</title>
+<meta name="description" content="Aplicación web para vigilar y controlar un cultivo aeropónico vertical de lechuga.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<!-- Versión sin conexión: no hay base de datos ni ESP32, por eso los sensores salen con "--" -->
+
+<!-- Entrada. El usuario y la clave se revisan en app.js, aquí no hay servidor -->
+<section class="login" id="pantallaLogin">
+  <form class="login-card" id="formLogin" novalidate>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 8"/><path d="M12 15c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 6.5"/></svg></div>
+    <div><h1><abbr title="Sistema Aeropónico Vertical">SAV</abbr></h1><p class="sub-marca">Sistema Aeropónico Vertical</p><p class="hint">Ingresa con tu usuario y contraseña.</p></div>
+    <label class="field" for="loginCorreo">Usuario<input type="text" id="loginUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="field" for="loginClave">Contraseña<input type="password" id="loginClave" autocomplete="current-password" required></label>
+    <p class="msg-err" id="loginError" role="alert"></p>
+    <button type="submit" class="btn primary" id="btnEntrar">Entrar</button>
+  </form>
+</section>
+
+<div class="shell" hidden>
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-monitoreo" data-tab="monitoreo" aria-selected="true"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Monitoreo</button>
+    <button role="tab" id="tab-historial" data-tab="historial" aria-selected="false"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-5 4 3 6-7"/></svg></span>Historial</button>
+    <button role="tab" id="tab-control" data-tab="control" aria-selected="false"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></span>Control</button>
+    <button role="tab" id="tab-configuracion" data-tab="configuracion" aria-selected="false"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Configuración</button>
+  </nav>
+
+  <div class="app">
+
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 8"/><path d="M12 15c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 6.5"/></svg></div>
+        <div><h1><abbr title="Sistema Aeropónico Vertical">SAV</abbr></h1><p>Sistema Aeropónico Vertical</p><span id="profileLine" hidden></span></div>
+      </div>
+      <div class="conn" id="conn" data-s="lost" role="status"><span class="dot"></span><span id="connText">Sin conexión</span></div>
+    </header>
+
+    <main>
+      <section data-view="monitoreo" aria-labelledby="tab-monitoreo">
+        <div class="hero">
+          <div>
+            <div class="eyebrow" id="eyebrowCultivo">Cultivo actual · 12 torres aeropónicas al aire libre · 480 plantas</div>
+            <h2 id="cropName">Lechuga</h2>
+            <div class="meta" id="cropMeta">-</div>
+            <div class="status-line" id="summary" data-s="bad"><span class="big" id="sumIcon"></span><div><b id="sumTitle">Sin conexión con el cultivo</b><span class="sub" id="sumSub">-</span></div></div>
+          </div>
+          <!-- El dibujo de la torre se arma desde app.js según el estado de cada zona -->
+          <div class="diagram">
+            <svg id="plantSvg" viewBox="0 0 300 210" role="img" aria-label="Esquema de la torre aeropónica de PVC bajo malla raschel: plantas en los codos laterales, raíces dentro del tubo con niebla y depósito de solución en la base"></svg>
+            <div class="zones" id="zones"></div>
+          </div>
+        </div>
+        <div class="alerts" id="alerts" aria-live="polite"></div>
+        <div class="sec-head"><h2>Zona foliar · clima y luz</h2><p class="hint">Toca un mosaico para ver el detalle</p></div>
+        <div class="grid" id="varsAir"></div>
+        <div class="sec-head"><h2>Zona radicular · solución nutritiva</h2></div>
+        <div class="grid" id="varsRoot"></div>
+        <div class="sec-head"><h2>Torres · cámara de raíces</h2><button type="button" class="btn" data-ir="torres">Ver torres</button></div>
+        <div class="card torres-card">
+          <p class="resumen" id="torresTexto">-</p>
+          <div class="mini-torres" id="torresMini"></div>
+          <p class="hint">Humedad mínima en la cámara de raíces: 85 %. Toca una torre para ver su detalle.</p>
+        </div>
+        <div class="sec-head"><h2>Actuadores</h2><span class="hint" id="modeLine">Modo automático</span></div>
+        <div class="grid" id="devs"></div>
+      </section>
+
+      <!-- Torres: se abre desde Monitoreo, por eso no tiene botón en el menú -->
+      <section data-view="torres" aria-label="Torres" hidden>
+        <div class="btns"><button type="button" class="btn" data-ir="monitoreo">← Volver a Monitoreo</button></div>
+        <div class="card">
+          <h2 style="margin:0 0 6px">Torres</h2>
+          <p class="resumen" id="torresTabTexto" style="margin:0 0 6px;font-weight:700">-</p>
+          <p class="hint">Cada torre tiene 2 nebulizadores y un sensor de humedad en su cámara de raíces. Con niebla correcta la humedad pasa de 85 %; si una torre baja, revisa sus nebulizadores. El sistema está hecho para 12 torres (bomba, ramales y bus RS485); una torre que no se usa se desactiva.</p>
+        </div>
+        <div class="grid" id="listaTorres"></div>
+      </section>
+
+      <section data-view="historial" aria-labelledby="tab-historial" hidden>
+        <div class="card">
+          <div class="sec-head" style="margin:0 0 12px"><h2 id="histTitle">-</h2><div class="seg" id="histPeriod" role="group" aria-label="Periodo">
+            <button type="button" data-p="dia" aria-pressed="true">Día</button><button type="button" data-p="semana" aria-pressed="false">Semana</button><button type="button" data-p="mes" aria-pressed="false">Mes</button></div></div>
+          <div class="chips" id="histVars" role="group" aria-label="Variable"></div>
+          <div class="legend"><span><i style="background:var(--plot);height:3px"></i>Medición</span><span><i style="background:var(--band)"></i>Zona ideal</span><span id="histRange"></span></div>
+          <svg class="plot" id="histPlot" viewBox="0 0 640 220" role="img" aria-label="Gráfica del historial"></svg>
+          <div class="stats" id="histStats"></div>
+          <div class="btns" style="margin-top:12px"><button type="button" class="btn" id="btnCopy">Copiar datos para Excel</button><span class="hint" id="copyMsg" role="status"></span></div>
+          <textarea id="copyArea" class="sr" aria-hidden="true" tabindex="-1"></textarea>
+        </div>
+        <div class="card">
+          <h2>Eventos</h2>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </section>
+
+      <!-- Control: sin ESP32 conectado los botones quedan bloqueados -->
+      <section data-view="control" aria-labelledby="tab-control" hidden>
+        <div class="card">
+          <div class="row"><div><div class="t">Modo de operación: automático</div><div class="d" id="autoDesc">-</div></div>
+            <button type="button" class="switch" role="switch" id="swAuto" aria-checked="true" aria-label="Control automático"></button></div>
+          <div id="autoConfirm"></div>
+        </div>
+        <div class="sec-head"><h2>Próximas acciones</h2></div>
+        <div class="carousel" id="nexts"></div>
+        <div class="sec-head"><h2>Control</h2><p class="hint">Parámetros en uso · se editan en Configuración</p></div>
+        <div class="rules" id="rules"></div>
+      </section>
+
+      <section data-view="configuracion" aria-labelledby="tab-configuracion" hidden>
+        <div class="card">
+          <div class="sec-head" style="margin:0 0 6px"><h2 style="margin:0">Parámetros de cultivo</h2><div class="btns"><button type="button" class="btn" id="btnRestore" hidden>Restaurar parámetros de fábrica</button><button type="button" class="btn tonal" id="btnNewProfile">+ Crear parámetros</button></div></div>
+          <p class="hint" style="margin-bottom:12px">Parámetros para torre aeropónica vertical de PVC (hortalizas de hoja, aromáticas y fresa). Cada conjunto reúne los parámetros de un cultivo: solución nutritiva, clima y luz, nebulización y dosificación. Activa el del cultivo sembrado.</p>
+          <div class="recipes" id="recipes"></div>
+          <p class="hint" id="profileMsg" role="status" style="margin-top:10px"></p>
+        </div>
+        <div class="card">
+          <h2>Ciclo de cultivo actual</h2>
+          <div class="fields"><label class="field" for="sowDate">Fecha de siembra o trasplante<input type="date" id="sowDate"></label><div class="field"><span>Días de cultivo</span><b id="sowDays" style="font-family:var(--f-display);font-size:26px">-</b></div></div>
+        </div>
+        <div class="card"><h2>Sesión</h2>
+          <div class="sesion"><div><b id="sesionCorreo">-</b><p class="hint" id="sesionRol">-</p></div><button type="button" class="btn" id="btnSalir">Cerrar sesión</button></div></div>
+        <div class="card"><h2>Apariencia</h2>
+          <div class="seg" id="theme" role="group" aria-label="Tema">
+            <button type="button" data-th="system" aria-pressed="true">Como el celular</button><button type="button" data-th="light" aria-pressed="false">Claro</button><button type="button" data-th="dark" aria-pressed="false">Oscuro</button>
+          </div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Aviso corto que sale abajo y panel de detalle al tocar un mosaico -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="sheetHost"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
